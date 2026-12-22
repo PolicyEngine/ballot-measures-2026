@@ -9,7 +9,6 @@ import { getMeasure, isMeasureSlug, measureName, resolveYear, type Measure } fro
 import {
   TAB_IDS,
   buildHashString,
-  notifyReady,
   parseHashParams,
   updateHash,
   type HashParams,
@@ -94,7 +93,6 @@ export default function MeasureDashboard({ slug }: Props) {
       }
     };
     apply();
-    notifyReady();
     window.addEventListener('hashchange', apply);
     return () => window.removeEventListener('hashchange', apply);
     // The measure, its tabs and the router are fixed for the page.
