@@ -1,10 +1,6 @@
 /**
- * Embedding utilities for iframe integration with policyengine.org
- *
- * This module provides:
- * 1. Hash-based parameter parsing (e.g., #measure=wa-i-645&year=2029&tab=statewide)
- * 2. hashchange event listener support to respond to URL changes
- * 3. postMessage communication to sync state with the parent frame
+ * Read and write the page's state in its address hash
+ * (e.g., #measure=wa-i-645&year=2029&tab=statewide).
  */
 
 export const TAB_IDS = ['overview', 'statewide', 'districts', 'household', 'validation'] as const;
@@ -138,62 +134,5 @@ export function updateHash(params: HashParams): void {
       '',
       `${window.location.pathname}${window.location.search}${newHash}`,
     );
-    notifyParent(newHash);
   }
-}
-
-/**
- * Notify the parent frame of a hash change via postMessage
- * @param hash - The new hash string
- */
-export function notifyParent(hash: string): void {
-  if (typeof window === 'undefined') return;
-  if (window.parent === window) return; // Not in an iframe
-
-  const hashWithoutPrefix = hash.startsWith('#') ? hash.slice(1) : hash;
-
-  // Send hashchange message for compatibility with IframeContent component
-  window.parent.postMessage({ type: 'hashchange', hash: hashWithoutPrefix }, '*');
-
-  // Also send pathchange for alternative routing patterns
-  window.parent.postMessage(
-    { type: 'pathchange', path: hashWithoutPrefix ? `/${hashWithoutPrefix}` : '/' },
-    '*',
-  );
-}
-
-/**
- * Check if the app is running inside an iframe
- * @returns true if embedded in an iframe
- */
-export function isEmbedded(): boolean {
-  if (typeof window === 'undefined') return false;
-  return window.parent !== window;
-}
-
-/**
- * Send a message to the parent frame
- * @param type - Message type
- * @param data - Additional data to include
- */
-export function sendMessageToParent(type: string, data: Record<string, unknown> = {}): void {
-  if (typeof window === 'undefined') return;
-  if (!isEmbedded()) return;
-
-  window.parent.postMessage({ type, ...data }, '*');
-}
-
-/**
- * Notify parent that the dashboard is ready
- */
-export function notifyReady(): void {
-  sendMessageToParent('ready', { source: 'ballot-measures-2026' });
-}
-
-/**
- * Notify parent of a state change
- * @param state - Current state to sync
- */
-export function syncStateWithParent(state: HashParams): void {
-  sendMessageToParent('statechange', { state });
 }

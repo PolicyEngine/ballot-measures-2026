@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildHashString, notifyParent, parseHashParams, parseTab, updateHash } from '../lib/embedding';
+import { buildHashString, parseHashParams, parseTab, updateHash } from '../lib/embedding';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -69,12 +69,11 @@ describe('updateHash', () => {
     expect(window.history.length).toBe(lengthBefore);
   });
 
-  it('tells an embedding parent about the change', () => {
+  it('sends nothing to a page that embeds it', () => {
     const postMessage = vi.fn();
-    const parent = vi.spyOn(window, 'parent', 'get').mockReturnValue({ postMessage } as unknown as Window);
-    notifyParent('#tab=statewide');
-    expect(postMessage).toHaveBeenCalledWith({ type: 'hashchange', hash: 'tab=statewide' }, '*');
-    expect(postMessage).toHaveBeenCalledWith({ type: 'pathchange', path: '/tab=statewide' }, '*');
-    parent.mockRestore();
+    vi.spyOn(window, 'parent', 'get').mockReturnValue({ postMessage } as unknown as Window);
+    updateHash({ tab: 'districts', year: 2030 });
+    expect(window.location.hash).toBe('#year=2030&tab=districts');
+    expect(postMessage).not.toHaveBeenCalled();
   });
 });
