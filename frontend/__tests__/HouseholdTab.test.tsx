@@ -44,6 +44,15 @@ describe('HouseholdTab', () => {
     expect(screen.getByRole('form', { name: 'Your household' })).toBeInTheDocument();
   });
 
+  it('keeps the # part of the address out of where the form goes', async () => {
+    window.history.replaceState(null, '', '/#income=54321&age=47');
+    mockDataFiles({});
+    renderWithQuery(<Harness slug="nd-measure-2" year={2028} />);
+    const form = await screen.findByRole<HTMLFormElement>('form', { name: 'Your household' });
+    expect(form.action).toBe(`${window.location.origin}/?`);
+    window.history.replaceState(null, '', '/');
+  });
+
   it('posts the form to the calculator with the measure and year', async () => {
     const response = fixtureResponse('co-prop-nn', 0, 2028);
     const files = fixtureFiles();
