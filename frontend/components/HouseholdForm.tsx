@@ -115,7 +115,10 @@ export default function HouseholdForm({
   const visible = showErrors ? errors : {};
 
   return (
+    // Without an action, Analytics reports the page's whole address, # part
+    // included, as where the form goes.
     <form
+      action="?"
       onSubmit={handleSubmit}
       noValidate
       aria-label="Your household"
