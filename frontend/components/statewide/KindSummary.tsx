@@ -25,8 +25,11 @@ import {
   stateCostCentral,
   type Metrics,
 } from '@/lib/metrics';
+import { TOP_TAIL_ID } from '@/lib/figureBasis';
+import { topTailFor, useManifest, type Manifest } from '@/lib/measures';
 import type { Measure } from '@/lib/registry';
 import { metric } from '@/lib/results';
+import { MethodsLink } from '../MethodsLink';
 import { StatCard } from '../ui';
 
 const DASH = '—';
@@ -80,7 +83,31 @@ function GainingLosingCard({ metrics }: { metrics: Metrics }) {
   );
 }
 
+/**
+ * Note for the paying-more and paying-less counts: how the model's number of
+ * $1 million-plus returns compares with the IRS count, from the manifest. Null
+ * for measures without those counts and states without a comparison.
+ */
+export function highEarnerNote(measure: Measure, manifest: Manifest | null | undefined): React.ReactNode {
+  // The income tax measures are the ones that change tax on these returns, and
+  // the ones the Methodology tab compares with IRS data.
+  if (measure.kind !== 'income_tax') return null;
+  const state = topTailFor(manifest?.top_tail, measure.state);
+  const ratio = state?.coverage?.returns_1m_plus;
+  if (!state || ratio === undefined || !Number.isFinite(ratio)) return null;
+  const filerYear = state.filer_year ?? state.model_year;
+  return (
+    <>
+      The model has {ratio.toFixed(2)} times the IRS count of {measure.state_name} returns with
+      income of $1 million or more ({filerYear ? `${filerYear} ` : ''}model data, {state.soi_year} IRS
+      data). The counts above are not adjusted for this.{' '}
+      <MethodsLink targetId={TOP_TAIL_ID}>See the comparison</MethodsLink>
+    </>
+  );
+}
+
 export function KindHeadlineCards({ measure, metrics }: { measure: Measure; metrics: Metrics }) {
+  const { data: manifest } = useManifest();
   const m = metrics;
   switch (measure.kind) {
     case 'income_tax': {
@@ -103,6 +130,7 @@ export function KindHeadlineCards({ measure, metrics }: { measure: Measure; metr
                 : `${formatCompactCount(more)} / ${formatCompactCount(less)}`
             }
             detail="Returns whose state income tax rises or falls (a joint return counts once)"
+            footnote={more === null || less === null ? null : highEarnerNote(measure, manifest)}
           />
         </div>
       );

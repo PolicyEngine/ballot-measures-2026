@@ -10,7 +10,7 @@
 import { yearsLabel } from '@/lib/text';
 import { getContent, type Comparison, type Reference, type SimpleTable } from '@/content/measures';
 import { formatCompactCount, formatCount, formatUSD } from '@/lib/format';
-import { REGISTRY, useMetrics, type Measure } from '@/lib/measures';
+import { REGISTRY, useManifest, useMetrics, type Measure } from '@/lib/measures';
 import {
   INCOME_TAX_METRICS as IT,
   MEDICAID_METRICS as MC,
@@ -19,7 +19,7 @@ import {
   type Metrics,
 } from '@/lib/metrics';
 import { metric } from '@/lib/results';
-import { newlyFreeStudents } from './statewide/KindSummary';
+import { highEarnerNote, newlyFreeStudents } from './statewide/KindSummary';
 import { ExternalLink, StatCard } from './ui';
 
 /** "Sources: Blue Book, page 4; Blue Book, page 33" under a statement. */
@@ -179,6 +179,7 @@ export function thirdStat(measure: Measure, metrics: Metrics): ThirdStat {
 /** FUTA's three headline stats: the PolicyEngine estimate, the official one, and one more. */
 function HeadlineStats({ measure }: { measure: Measure }) {
   const { data: metrics, isLoading } = useMetrics(measure.slug, measure.headline_year);
+  const { data: manifest } = useManifest();
   const headline = headlineFor(measure, metrics);
   const third = thirdStat(measure, metrics);
   const pending = (
@@ -208,6 +209,7 @@ function HeadlineStats({ measure }: { measure: Measure }) {
           label={third.label}
           value={third.value ?? pending}
           detail={third.detail}
+          footnote={third.value === null ? null : highEarnerNote(measure, manifest)}
         />
       </div>
     </section>
