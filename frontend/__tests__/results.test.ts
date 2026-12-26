@@ -4,6 +4,7 @@ import {
   buildDistricts,
   buildStatewide,
   districtNumber,
+  foldTopBands,
   metric,
   metricsFor,
   rowsFor,
@@ -37,7 +38,68 @@ describe('rowsFor and metricsFor', () => {
   });
 });
 
+function incomeRows(slug: string, year: number) {
+  const labels = getMeasure(slug).income_bands.map((band) => band.label);
+  return buildStatewide(files, slug, year, labels)!.incomeBrackets!;
+}
+
+describe('foldTopBands', () => {
+  it('combines the top California bands using the change per household', () => {
+    const rows = incomeRows('ca-prop-3', 2031);
+    const original = structuredClone(rows);
+    const folded = foldTopBands(rows);
+    expect(rows).toEqual(original);
+    expect(rows).toHaveLength(7);
+    expect(folded).toHaveLength(5);
+    expect(folded.slice(0, 4)).toEqual(rows.slice(0, 4));
+    const top = folded[4];
+    expect(top.bracket).toBe('$1M+');
+    expect(top.households).toBeCloseTo(1_803_795.8, 1);
+    expect(top.losers).toBeCloseTo(53_031.6, 1);
+    expect(top.total_change).toBeCloseTo(-5_760_000_000, 0);
+    expect(top.average_change).toBeCloseTo(-3_193.27, 2);
+  });
+
+  it('preserves every additive column', () => {
+    const rows = incomeRows('ca-prop-3', 2031);
+    const folded = foldTopBands(rows);
+    for (const key of ['households', 'winners', 'losers', 'total_change', 'state_budget_impact'] as const) {
+      const sum = (bands: typeof rows) => bands.reduce((total, row) => total + row[key], 0);
+      expect(Math.abs(sum(rows) - sum(folded))).toBeLessThan(0.01);
+    }
+  });
+
+  it('leaves Colorado and incomplete sets of top bands unchanged', () => {
+    const co = incomeRows('co-amendment-87', 2027);
+    expect(co).toHaveLength(9);
+    expect(foldTopBands(co)).toEqual(co);
+    const ca = incomeRows('ca-prop-3', 2031);
+    for (const missing of ca.slice(-3)) {
+      const partial = ca.filter((row) => row !== missing);
+      expect(foldTopBands(partial)).toEqual(partial);
+    }
+  });
+
+  it('uses the first top position and a zero average for an empty band', () => {
+    const rows = incomeRows('ca-prop-3', 2031);
+    const [a, b, c] = rows.slice(-3).map((row) => ({ ...row, households: 0, total_change: 0 }));
+    expect(foldTopBands([rows[0], c, rows[1], a, b])).toEqual([
+      rows[0], expect.objectContaining({ bracket: '$1M+', average_change: 0 }), rows[1],
+    ]);
+  });
+});
+
 describe('buildStatewide', () => {
+  it.each([
+    ['ca-prop-3', 2031],
+    ['wa-i-645', 2028],
+  ] as const)('keeps all seven %s bands in registry order', (slug, year) => {
+    const labels = incomeRows(slug, year).map((row) => row.bracket);
+    expect(labels).toHaveLength(7);
+    expect(labels).toEqual(getMeasure(slug).income_bands.map((band) => band.label));
+    expect(labels.slice(-3)).toEqual(['$1M - $2M', '$2M - $5M', '$5M+']);
+  });
+
   it('assembles one measure-year from the four statewide files', () => {
     const co = getMeasure('co-amendment-87');
     const data = buildStatewide(files, co.slug, 2027, co.income_bands.map((b) => b.label))!;

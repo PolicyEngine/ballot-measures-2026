@@ -22,7 +22,7 @@ import {
 } from '@/lib/format';
 import { CORE_METRICS as C, POVERTY_MEASURES, povertyMetric } from '@/lib/metrics';
 import type { Measure } from '@/lib/registry';
-import { metric, type StatewideResults } from '@/lib/results';
+import { foldTopBands, metric, type StatewideResults } from '@/lib/results';
 import {
   CHART_MARGIN,
   ChartFigure,
@@ -303,7 +303,7 @@ export function WinnersSection({ data }: { data: StatewideResults }) {
 // ── Income bands ────────────────────────────────────────────────────────
 
 function BandsTable({ data }: { data: StatewideResults }) {
-  const bands = data.incomeBrackets ?? [];
+  const bands = foldTopBands(data.incomeBrackets ?? []);
   return (
     <div className="overflow-x-auto scroll-cue">
       <table className="w-full text-sm">
