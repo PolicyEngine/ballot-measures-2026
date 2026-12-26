@@ -1,0 +1,48 @@
+# One-off run for pull request 20. It lives only on the branch check/ballot-20.
+# The checkout takes the pull request's own commit, so exactly that commit is tested.
+name: Check 20
+on:
+  push:
+    branches: [check/ballot-20]
+permissions:
+  contents: read
+env:
+  HEAD_SHA: 9b5ef2b744fd6f6b6752f4d6e4d8cc0f61f39f52
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.HEAD_SHA }}
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python 3.13 .venv && uv pip install -p .venv/bin/python -e ".[dev]"
+      - run: .venv/bin/python -m pytest tests -rs
+      - run: |
+          F="ballot_calc/measures.py ballot_calc/metrics/__init__.py ballot_calc/metrics/top_tail.py scripts/diagnostics/tail_analysis.py scripts/modal_pipeline.py tests/test_csv_data.py tests/test_metrics_measures.py tests/test_metrics_top_tail.py"
+          .venv/bin/python -m ruff check $F
+          .venv/bin/python -m ruff format --check $F
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.HEAD_SHA }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: The script writes the stored fixtures again, unchanged
+        run: node scripts/make-fixtures.mjs && git diff --exit-code
+      - run: npm test
+      - run: npm run lint
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - name: Nothing of the rescaled figure in what the site serves
+        run: |
+          if grep -rlE "revenue_coverage_scaled|band_scale|Scaling the change in each income band|1m_plus_(above|at)_threshold" .next/static .next/server public; then exit 1; fi
