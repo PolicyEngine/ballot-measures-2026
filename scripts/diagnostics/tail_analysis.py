@@ -3,16 +3,12 @@
 The pipeline (scripts/modal_pipeline.py) tabulates each income tax state's
 filers in the dataset's own year and compares them with IRS SOI Historic
 Table 2 (ballot_calc/metrics/top_tail.py). It writes the comparison to
-manifest.json (``top_tail``) and the coverage-scaled revenue change to
-metrics.csv (``revenue_coverage_scaled``, with the band split in each
-partial's diagnostics). This script reads those from the results Volume,
+manifest.json (``top_tail``) and revenue changes by AGI band to each
+partial's diagnostics. This script reads them from the results Volume,
 prints the table and writes scripts/diagnostics/top_tail.json:
 
     PYTHONIOENCODING=utf-8 PYTHONUTF8=1 \
         python scripts/diagnostics/tail_analysis.py [--revision buildo-1017]
-
-The headline figures on the dashboard are the model's own; the scaled
-figures are for the methodology tab.
 """
 
 import argparse
@@ -50,14 +46,7 @@ def main(revision: str) -> dict:
             measures[f"{slug}:{year}"] = {
                 "state": measure.state,
                 "revenue_change": metrics["state_revenue_impact"],
-                "revenue_coverage_scaled": metrics["revenue_coverage_scaled"],
                 "by_agi_band": diagnostics["revenue_change_by_agi_band"],
-                "1m_plus_above_threshold": diagnostics[
-                    "revenue_change_1m_plus_above_threshold"
-                ],
-                "1m_plus_at_threshold": diagnostics[
-                    "revenue_change_1m_plus_at_threshold"
-                ],
             }
     payload = {
         "dataset_revision": revision,
@@ -88,10 +77,7 @@ def main(revision: str) -> dict:
         for key, value in measures.items():
             if value["state"] != state:
                 continue
-            print(
-                f"  {key}: model {value['revenue_change'] / 1e9:,.3f}B; "
-                f"coverage-scaled {value['revenue_coverage_scaled'] / 1e9:,.3f}B"
-            )
+            print(f"  {key}: model {value['revenue_change'] / 1e9:,.3f}B")
     print(f"\nWrote {OUTPUT}")
     return payload
 

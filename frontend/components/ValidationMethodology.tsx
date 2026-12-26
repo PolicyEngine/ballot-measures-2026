@@ -17,7 +17,6 @@ import {
   CORE_METRICS as C,
   MEDICAID_METRICS as MC,
   SCHOOL_MEALS_METRICS as SM,
-  INCOME_TAX_METRICS as IT,
   compareEstimate,
   formatEstimateValue,
   modelMetric,
@@ -378,30 +377,21 @@ const SOI_ROWS: { key: string; label: string; money: boolean }[] = [
   { key: 'agi_above_1m', label: 'Income above $1 million', money: true },
 ];
 
-/** Model filers vs IRS Statistics of Income at the top, and the coverage-scaled revenue. */
+/** Compare model filers with IRS Statistics of Income at the top. */
 export function TopTailComparison({
   measure,
-  year,
   manifest,
   metrics,
 }: {
   measure: Measure;
-  year: number;
   manifest: Manifest | null | undefined;
-  /** The measure-year's metrics.csv values (revenue_coverage_scaled, soi_coverage_*). */
   metrics?: Record<string, number> | null;
 }) {
   if (measure.kind !== 'income_tax') return null;
   const state = topTailFor(manifest?.top_tail, measure.state);
-  // Revenue: the model's change and the coverage-scaled one, from metrics.csv
-  // (older manifests carried them per measure-year under top_tail).
-  const fromManifest = state?.measures?.[`${measure.slug}:${year}`];
-  const scaled = metric(metrics, IT.revenueCoverageScaled) ?? fromManifest?.coverage_scaled_revenue_change ?? null;
-  const revenue =
-    metric(metrics, C.stateRevenueImpact) ?? metric(metrics, C.stateBudgetImpact) ?? fromManifest?.revenue_change ?? null;
   const returnsRatio = metric(metrics, 'soi_coverage_returns_1m_plus') ?? state?.coverage?.returns_1m_plus ?? null;
   const incomeRatio = metric(metrics, 'soi_coverage_agi_above_1m') ?? state?.coverage?.agi_above_1m ?? null;
-  if (!state && scaled === null && returnsRatio === null) return null;
+  if (!state && returnsRatio === null) return null;
 
   const fmt = (v: number | undefined, money: boolean) =>
     v === undefined || !Number.isFinite(v)
@@ -409,7 +399,6 @@ export function TopTailComparison({
       : money
         ? formatEstimateValue({ low: v, high: v }, 'usd')
         : formatCount(v);
-  const usd = (v: number) => formatEstimateValue({ low: v, high: v }, 'usd', { sign: true, model: true });
   const filerYear = state?.filer_year ?? state?.model_year;
   return (
     <section aria-labelledby="top-tail-heading" className="space-y-3">
@@ -446,15 +435,6 @@ export function TopTailComparison({
             },
           ]}
         />
-      )}
-      {scaled !== null && revenue !== null && (
-        <p className="text-sm text-gray-700">
-          The model&apos;s revenue change for {year} is <strong>{usd(revenue)}</strong>. Scaling the
-          change in each income band so the model&apos;s top-income returns and income match the IRS
-          figures gives <strong>{usd(scaled)}</strong>. The scaled figure is an adjustment for
-          comparison, not a separate simulation; the dashboard&apos;s headline figures are the
-          model&apos;s own.
-        </p>
       )}
     </section>
   );
@@ -713,7 +693,7 @@ export default function ValidationMethodology({ measure, year, onYearChange }: P
         ))}
       </section>
 
-      <TopTailComparison measure={measure} year={year} manifest={manifest} metrics={metrics} />
+      <TopTailComparison measure={measure} manifest={manifest} metrics={metrics} />
 
       <section aria-labelledby="kind-heading" className="space-y-4">
         <h2 id="kind-heading" className={h2}>

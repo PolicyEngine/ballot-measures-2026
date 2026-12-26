@@ -44,15 +44,6 @@ export interface TopTailState {
   soi: Record<string, number>;
   /** model ÷ IRS for each key. */
   coverage: Record<string, number>;
-  band_scale?: Record<string, number>;
-  /** Older manifests: per "slug:year", the modeled and coverage-scaled revenue change. */
-  measures?: Record<
-    string,
-    {
-      revenue_change: number;
-      coverage_scaled_revenue_change: number;
-    }
-  >;
 }
 
 /** manifest.json `top_tail`: per state code, or (older manifests) under `states`. */

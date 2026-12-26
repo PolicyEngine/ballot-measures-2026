@@ -61,8 +61,6 @@ export const INCOME_TAX_METRICS = {
   avgTaxChangePayingLess: 'avg_tax_change_paying_less',
   revenueShareAgi1mPlus: 'revenue_share_agi_1m_plus',
   baselineStateIncomeTax: 'baseline_state_income_tax',
-  /** State revenue change scaled to IRS top-income coverage (methodology tab only). */
-  revenueCoverageScaled: 'revenue_coverage_scaled',
 } as const;
 
 export const TABOR_REFUND_METRICS = {

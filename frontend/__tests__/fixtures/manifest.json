@@ -61,8 +61,7 @@
         "returns_1m_plus": 2.2,
         "agi_1m_plus": 1.1,
         "agi_above_1m": 0.6
-      },
-      "band_scale": {}
+      }
     },
     "CA": {
       "filer_year": 2024,
@@ -93,8 +92,7 @@
         "returns_1m_plus": 2.2,
         "agi_1m_plus": 1.1,
         "agi_above_1m": 0.6
-      },
-      "band_scale": {}
+      }
     },
     "WA": {
       "filer_year": 2024,
@@ -125,8 +123,7 @@
         "returns_1m_plus": 2.2,
         "agi_1m_plus": 1.1,
         "agi_above_1m": 0.6
-      },
-      "band_scale": {}
+      }
     }
   },
   "diagnostics": {

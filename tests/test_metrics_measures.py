@@ -110,16 +110,14 @@ def test_income_tax_kind_metrics(passes):
 @pytest.mark.parametrize("slug,year", [("co-amendment-87", 2027), ("wa-i-645", 2028)])
 def test_soi_coverage_metrics(slug, year):
     measure = MEASURES[slug]
-    metrics = reduce_synthetic(slug, year)["metrics"]
+    result = reduce_synthetic(slug, year)
+    metrics = result["metrics"]
     # synthetic_filers has 2x SOI's $1M+ returns and half its income above $1M.
     assert metrics["soi_coverage_returns_1m_plus"] == pytest.approx(2.0)
     assert metrics["soi_coverage_agi_above_1m"] == pytest.approx(0.5)
-    # Every synthetic change is above $1M and equals the top-rate change on
-    # income above $1M (scaled x2) except what is paid at the threshold.
-    assert np.sign(metrics["revenue_coverage_scaled"]) == measure.target_sign
-    assert abs(metrics["revenue_coverage_scaled"]) > abs(
-        metrics["state_revenue_impact"]
-    )
+    bands = result["diagnostics"]["revenue_change_by_agi_band"]
+    assert sum(bands.values()) == pytest.approx(metrics["state_revenue_impact"])
+    assert "revenue_coverage_scaled" not in metrics
     assert set(SOI) >= {measure.state}
 
 

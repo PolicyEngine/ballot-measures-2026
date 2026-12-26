@@ -18,9 +18,10 @@ from ballot_calc.config import POLICYENGINE_US_PIN
 from ballot_calc.export import registry_hash
 from ballot_calc.measures import MEASURES, measure_years
 from ballot_calc.metrics import SPM_RESOURCES_ADJUSTMENT, metric_names
+from ballot_calc.metrics.top_tail import SOI, state_summary
 from ballot_calc.outputs import COLUMNS, CSV_FILES
 from ballot_calc.states import STATES
-from tests.conftest import DATA_DIR
+from tests.conftest import DATA_DIR, REPO_ROOT
 
 # Expected sign of state_budget_impact (positive = the state gains).
 BUDGET_SIGN = {
@@ -77,10 +78,16 @@ def test_columns(name):
     assert tuple(rows[0]) == COLUMNS[name]
 
 
-def test_every_measure_year_has_every_metric(metrics):
-    for slug, year in measure_years():
-        names = set(metric_names(MEASURES[slug].kind))
-        assert names <= set(metrics[(slug, year)]), (slug, year)
+def test_every_measure_year_has_every_metric():
+    actual = [
+        (row["measure"], int(row["year"]), row["metric"])
+        for row in _rows("metrics.csv")
+    ]
+    assert actual == [
+        (slug, year, name)
+        for slug, year in measure_years()
+        for name in metric_names(MEASURES[slug].kind)
+    ]
 
 
 def test_expected_signs(metrics):
@@ -158,6 +165,37 @@ def test_income_tax_soi_metrics(metrics):
         if MEASURES[slug].kind != "income_tax":
             continue
         m = metrics[(slug, year)]
-        assert m["revenue_coverage_scaled"] * MEASURES[slug].target_sign > 0
         assert m["soi_coverage_returns_1m_plus"] > 0
         assert m["soi_coverage_agi_above_1m"] > 0
+
+
+def test_top_tail_diagnostics(metrics):
+    manifest = _manifest()
+    states = manifest["top_tail"]
+    assert states.keys() == SOI.keys()
+    for state, entry in states.items():
+        assert entry == state_summary(state, entry["model_filers"])
+
+    path = REPO_ROOT / "scripts" / "diagnostics" / "top_tail.json"
+    stored = json.loads(path.read_text(encoding="utf-8"))
+    assert stored["states"] == states
+    expected = {}
+    for slug, year in measure_years():
+        measure = MEASURES[slug]
+        if measure.kind != "income_tax":
+            continue
+        key = f"{slug}:{year}"
+        detail = manifest["diagnostics"][key]
+        assert {k for k in detail if k.startswith("revenue_change")} == {
+            "revenue_change_by_agi_band"
+        }
+        bands = detail["revenue_change_by_agi_band"]
+        assert set(bands) == {"under_500k", "500k_1m", "1m_plus"}
+        revenue = metrics[slug, year]["state_revenue_impact"]
+        assert sum(bands.values()) == pytest.approx(revenue, abs=1)
+        expected[key] = {
+            "state": measure.state,
+            "revenue_change": pytest.approx(revenue, abs=1),
+            "by_agi_band": bands,
+        }
+    assert stored["measures"] == expected
