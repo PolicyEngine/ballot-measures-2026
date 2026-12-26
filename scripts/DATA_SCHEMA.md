@@ -132,16 +132,14 @@ Tax changes are signed from the taxpayer's side (positive = pays more).
 | `avg_tax_change_paying_more`, `avg_tax_change_paying_less` | Average change among them |
 | `revenue_share_agi_1m_plus` | Share of the total state tax change from tax units with current-law AGI ≥ $1M. Exceeds 1 when lower-income tax units pay less (CO Amendment 87) |
 | `baseline_state_income_tax` | Current-law state income tax, all tax units |
-| `revenue_coverage_scaled` | The state revenue change rescaled to IRS SOI top-income coverage (methodology tab only; headlines use `state_budget_impact`). See below |
 | `soi_coverage_returns_1m_plus` | Model filers with AGI ≥ $1M ÷ IRS SOI returns with AGI ≥ $1M (model tax year 2024 vs SOI 2023) |
 | `soi_coverage_agi_above_1m` | Model AGI above the $1M threshold ÷ SOI's (Σ over $1M+ returns of AGI − $1M) |
 
-The coverage-scaled change (`ballot_calc/metrics/top_tail.py`) keeps the
-change below $500k, scales the $500k–$1M band's change by SOI ÷ model AGI in
-the band, and splits the $1M+ change into the top-rate change on AGI above
-$1M (`kind_params.top_rate_change`, scaled by SOI ÷ model AGI above $1M) and
-the rest (scaled by SOI ÷ model $1M+ returns). The full SOI comparison per
-state is in `manifest.json` (`top_tail`).
+The full SOI comparison per state is in `manifest.json` (`top_tail`).
+
+The stored results come from the pipeline run of 30 October 2026.
+The rescaled revenue figure and the intermediate calculations were deleted
+afterwards, and fetching that run again would restore them.
 
 ### `tabor_refund` (CO Proposition NN)
 
@@ -278,7 +276,7 @@ SD `-inf` income limit are the strings `"Infinity"` / `"-Infinity"`.
 | `passes`, `peak_rss_gb` | Per pass: key, seconds, households, persons, peak memory |
 | `spm_resources_adjustment` | The income added to SPM resources for the poverty metrics (`added_to_spm_resources`), the omitted source not added (`not_added`), whether it was applied, and a one-paragraph `description` |
 | `diagnostics` | Per measure-year reducer checks: poverty-flag agreement, the unadjusted net income change, ND participation rates, the income tax revenue change by AGI band, the poverty figures on the model's own SPM resources (`poverty_model_spm_resources`) and with the income added back (`poverty_with_omitted_income`, equal to the published metrics), and the total income added back (`spm_omitted_income_total`) |
-| `top_tail` | Per state (CO, CA, WA): model filers by AGI in tax year 2024, IRS SOI Historic Table 2 for 2023, their ratios (`coverage`) and the band scale factors |
+| `top_tail` | Per state (CO, CA, WA): model filers by AGI in tax year 2024, IRS SOI Historic Table 2 for 2023 and their ratios (`coverage`) |
 
 ## Dataset
 

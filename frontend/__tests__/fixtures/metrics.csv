@@ -45,7 +45,6 @@ co-amendment-87,2027,avg_tax_change_paying_more,20493.6594
 co-amendment-87,2027,avg_tax_change_paying_less,-201.5
 co-amendment-87,2027,revenue_share_agi_1m_plus,0.79
 co-amendment-87,2027,baseline_state_income_tax,13200000000
-co-amendment-87,2027,revenue_coverage_scaled,2244400000
 co-amendment-87,2027,soi_coverage_returns_1m_plus,2.2
 co-amendment-87,2027,soi_coverage_agi_above_1m,0.6
 co-prop-nn,2027,households,2400000
@@ -180,7 +179,6 @@ ca-prop-3,2031,avg_tax_change_paying_more,28192.5906
 ca-prop-3,2031,avg_tax_change_paying_less,0
 ca-prop-3,2031,revenue_share_agi_1m_plus,0.84
 ca-prop-3,2031,baseline_state_income_tax,198360000000
-ca-prop-3,2031,revenue_coverage_scaled,11904000000
 ca-prop-3,2031,soi_coverage_returns_1m_plus,2.2
 ca-prop-3,2031,soi_coverage_agi_above_1m,0.6
 wa-i-645,2028,households,3100000
@@ -229,7 +227,6 @@ wa-i-645,2028,avg_tax_change_paying_more,0
 wa-i-645,2028,avg_tax_change_paying_less,-119163.7631
 wa-i-645,2028,revenue_share_agi_1m_plus,1
 wa-i-645,2028,baseline_state_income_tax,3640000000
-wa-i-645,2028,revenue_coverage_scaled,-4240800000
 wa-i-645,2028,soi_coverage_returns_1m_plus,2.2
 wa-i-645,2028,soi_coverage_agi_above_1m,0.6
 wa-i-645,2029,households,3100000
@@ -278,7 +275,6 @@ wa-i-645,2029,avg_tax_change_paying_more,0
 wa-i-645,2029,avg_tax_change_paying_less,-133445.9459
 wa-i-645,2029,revenue_share_agi_1m_plus,1
 wa-i-645,2029,baseline_state_income_tax,3780000000
-wa-i-645,2029,revenue_coverage_scaled,-4898000000
 wa-i-645,2029,soi_coverage_returns_1m_plus,2.2
 wa-i-645,2029,soi_coverage_agi_above_1m,0.6
 nd-measure-2,2028,households,330000

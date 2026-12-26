@@ -176,8 +176,6 @@ for (const m of REGISTRY.measures) {
       metrics.avg_tax_change_paying_less = less ? (m.slug === 'wa-i-645' ? p.budget / less : -325 * 0.62) : 0;
       metrics.revenue_share_agi_1m_plus = m.slug === 'co-amendment-87' ? 0.79 : m.slug === 'ca-prop-3' ? 0.84 : 1;
       metrics.baseline_state_income_tax = { CO: 1.32e10, CA: 1.71e11, WA: 3.5e9 }[m.state] * (1 + (year - 2027) * 0.04);
-      // Methodology tab only: revenue scaled to IRS top-income coverage.
-      metrics.revenue_coverage_scaled = p.budget * 1.24;
       metrics.soi_coverage_returns_1m_plus = 2.2;
       metrics.soi_coverage_agi_above_1m = 0.6;
     }
@@ -539,7 +537,7 @@ function topTailFixture() {
     };
     const ratio = { returns: 0.93, agi: 1.05, returns_500k_1m: 1.02, agi_500k_1m: 1.1, returns_1m_plus: 2.2, agi_1m_plus: 1.1, agi_above_1m: 0.6 };
     const model = Object.fromEntries(Object.entries(soi).map(([k, v]) => [k, v * ratio[k]]));
-    states[code] = { filer_year: 2024, soi_year: 2023, model_filers: model, soi, coverage: ratio, band_scale: {} };
+    states[code] = { filer_year: 2024, soi_year: 2023, model_filers: model, soi, coverage: ratio };
   }
   return states;
 }

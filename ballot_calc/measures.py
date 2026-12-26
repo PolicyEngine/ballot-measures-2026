@@ -238,8 +238,9 @@ CO_AMENDMENT_87 = Measure(
         ),
     ),
     show_districts=True,
-    # Change in the top marginal rate on income above $1 million (8.4% vs
-    # 4.4%), for the IRS SOI coverage scaling in metrics/top_tail.py.
+    # Top marginal rate above $1 million rises from 4.4% to 8.4%.
+    # No figure uses this value. Keep it until the next full pipeline
+    # run because the registry hash includes it.
     kind_params={"top_rate_change": 0.04},
     official_estimates=(
         # The like-for-like comparison: the model scores individual income
@@ -390,8 +391,10 @@ CA_PROP_3 = Measure(
     years=(2031,),
     headline_year=2031,
     headline_metric="state_budget_impact",
-    # 12.3% vs 9.3% on income above $1 million (both before the 1% mental
-    # health services tax), for the SOI coverage scaling.
+    # Top rate above $1 million is 12.3% vs 9.3% before the 1% mental
+    # health services tax.
+    # No figure uses this value. Keep it until the next full pipeline
+    # run because the registry hash includes it.
     kind_params={"top_rate_change": 0.03},
     baseline_overrides={},
     reform_overrides={
@@ -443,9 +446,9 @@ WA_I_645 = Measure(
     years=(2028, 2029),
     headline_year=2028,
     headline_metric="state_budget_impact",
-    # The 9.9% rate on income above $1 million ends, for the SOI coverage
-    # scaling (the tax base excludes long-term gains, which WA taxes
-    # separately; the scaling treats AGI above $1 million as the base).
+    # The 9.9% rate on income above $1 million ends.
+    # No figure uses this value. Keep it until the next full pipeline
+    # run because the registry hash includes it.
     kind_params={"top_rate_change": -0.099},
     baseline_overrides={},
     reform_overrides={
