@@ -1,22 +1,9 @@
-"""Top-income coverage against IRS SOI, and coverage-scaled revenue.
+"""Top-income coverage against IRS SOI and model revenue changes by AGI band.
 
 The CO, CA and WA income tax measures turn on income above $500k and $1M,
 where survey-based microdata are thin. The pipeline tabulates each state's
 filers in the dataset's own year (``FILER_YEAR``) and compares them with
 IRS SOI Historic Table 2 for the latest published tax year (``SOI``).
-
-The Microcosm build has more $1M+ filers than SOI but less income above $1M
-(fewer very high incomes), so the coverage-scaled revenue change scales:
-
-- the $500k-$1M band's change by SOI / model AGI in that band;
-- the $1M+ band's change in two parts: the top-rate change on AGI above $1M
-  (``kind_params["top_rate_change"]``) by SOI / model AGI above $1M, and
-  the rest (what each $1M+ return pays up to the threshold) by SOI / model
-  returns over $1M;
-- changes below $500k unscaled.
-
-It is a methodology figure for the validation tab; the dashboard's
-headlines are the model's own numbers. Pure numpy.
 """
 
 from __future__ import annotations
@@ -74,7 +61,6 @@ COVERAGE_KEYS = (
 )
 
 METRICS: tuple[str, ...] = (
-    "revenue_coverage_scaled",
     "soi_coverage_returns_1m_plus",
     "soi_coverage_agi_above_1m",
 )
@@ -100,75 +86,44 @@ def coverage(model: dict, soi: dict) -> dict:
     return {key: model[key] / soi[key] for key in COVERAGE_KEYS}
 
 
-def scale_factors(model: dict, soi: dict) -> dict:
-    return {
-        "500k_1m": soi["agi_500k_1m"] / model["agi_500k_1m"],
-        "1m_plus_returns": soi["returns_1m_plus"] / model["returns_1m_plus"],
-        "1m_plus_above": soi["agi_above_1m"] / model["agi_above_1m"],
-    }
-
-
-def coverage_scaled_change(agi, weight, delta, top_rate_change: float, scale) -> dict:
-    """Split a tax change by AGI band and scale it to SOI coverage."""
+def revenue_change_by_agi_band(agi, weight, delta) -> dict:
+    """Sum weighted tax changes by current-law AGI."""
     agi = np.asarray(agi, dtype=float)
     weight = np.asarray(weight, dtype=float)
     delta = np.asarray(delta, dtype=float)
     below = agi < 5e5
     middle = (agi >= 5e5) & (agi < TOP)
     top = agi >= TOP
-    by_band = {
-        "under_500k": float((weight * delta)[below].sum()),
-        "500k_1m": float((weight * delta)[middle].sum()),
-        "1m_plus": float((weight * delta)[top].sum()),
-    }
-    above = float((weight * top_rate_change * (agi - TOP))[top].sum())
-    at_threshold = by_band["1m_plus"] - above
-    scaled = (
-        by_band["under_500k"]
-        + by_band["500k_1m"] * scale["500k_1m"]
-        + at_threshold * scale["1m_plus_returns"]
-        + above * scale["1m_plus_above"]
-    )
+    weighted = weight * delta
     return {
-        "by_band": by_band,
-        "above_threshold": above,
-        "at_threshold": at_threshold,
-        "scaled": scaled,
+        "under_500k": float(weighted[below].sum()),
+        "500k_1m": float(weighted[middle].sum()),
+        "1m_plus": float(weighted[top].sum()),
     }
 
 
-def top_tail_metrics(
-    state: str, filers: dict, base: dict, reform: dict, top_rate_change
-):
+def top_tail_metrics(state: str, filers: dict, base: dict, reform: dict):
     """metrics.csv values for one income tax measure-year.
 
     ``filers`` is ``tabulate`` of the state's filers in ``FILER_YEAR``.
     """
     soi = SOI[state]
     ratios = coverage(filers, soi)
-    change = coverage_scaled_change(
+    change = revenue_change_by_agi_band(
         base["tu_agi"],
         base["tu_weight"],
         np.asarray(reform["tu_state_tax"], dtype=float)
         - np.asarray(base["tu_state_tax"], dtype=float),
-        top_rate_change,
-        scale_factors(filers, soi),
     )
     metrics = {
-        "revenue_coverage_scaled": change["scaled"],
         "soi_coverage_returns_1m_plus": ratios["returns_1m_plus"],
         "soi_coverage_agi_above_1m": ratios["agi_above_1m"],
     }
-    detail = {
-        "revenue_change_by_agi_band": change["by_band"],
-        "revenue_change_1m_plus_above_threshold": change["above_threshold"],
-        "revenue_change_1m_plus_at_threshold": change["at_threshold"],
-    }
-    return metrics, detail
+    return metrics, {"revenue_change_by_agi_band": change}
 
 
 def state_summary(state: str, filers: dict) -> dict:
-    """Manifest record: the filer tabulation, SOI, coverage and scales."""
+    """Manifest record of model filers, SOI totals and coverage ratios."""
     soi = SOI[state]
     return {
         "filer_year": FILER_YEAR,
@@ -176,5 +131,4 @@ def state_summary(state: str, filers: dict) -> dict:
         "model_filers": filers,
         "soi": soi,
         "coverage": coverage(filers, soi),
-        "band_scale": scale_factors(filers, soi),
     }

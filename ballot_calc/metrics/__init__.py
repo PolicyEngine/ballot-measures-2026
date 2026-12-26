@@ -250,7 +250,6 @@ def compute_measure_year(
             filers,
             base,
             reform,
-            measure.kind_params["top_rate_change"],
         )
         kind_metrics.update(tail_metrics)
         diagnostics.update(tail_detail)

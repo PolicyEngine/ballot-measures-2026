@@ -591,8 +591,6 @@
         "500k_1m": 168772799.3096597,
         "1m_plus": 1790239703.7429447
       },
-      "revenue_change_1m_plus_above_threshold": 976636674.8732798,
-      "revenue_change_1m_plus_at_threshold": 813603028.8696649,
       "poverty_with_omitted_income": {
         "poverty_baseline_rate": 9.137236213108588,
         "poverty_reform_rate": 9.080243246512056,
@@ -748,8 +746,6 @@
         "500k_1m": 305984348.2102437,
         "1m_plus": 9812743033.323715
       },
-      "revenue_change_1m_plus_above_threshold": 10995930066.179028,
-      "revenue_change_1m_plus_at_threshold": -1183187032.8553123,
       "poverty_with_omitted_income": {
         "poverty_baseline_rate": 18.323533570307923,
         "poverty_reform_rate": 18.323533570307923,
@@ -805,8 +801,6 @@
         "500k_1m": -4381847.257839262,
         "1m_plus": -3655910030.992277
       },
-      "revenue_change_1m_plus_above_threshold": -3737625525.714308,
-      "revenue_change_1m_plus_at_threshold": 81715494.72203064,
       "poverty_with_omitted_income": {
         "poverty_baseline_rate": 9.787165290617217,
         "poverty_reform_rate": 9.787165290617217,
@@ -862,8 +856,6 @@
         "500k_1m": -5280367.808973895,
         "1m_plus": -3941292322.6101403
       },
-      "revenue_change_1m_plus_above_threshold": -4025232866.4024286,
-      "revenue_change_1m_plus_at_threshold": 83940543.7922883,
       "poverty_with_omitted_income": {
         "poverty_baseline_rate": 9.786859185252222,
         "poverty_reform_rate": 9.786859185252222,
@@ -1050,11 +1042,6 @@
         "returns_1m_plus": 2.105680672598233,
         "agi_1m_plus": 1.240201634820539,
         "agi_above_1m": 0.8107964029086617
-      },
-      "band_scale": {
-        "500k_1m": 1.0076080627334656,
-        "1m_plus_returns": 0.47490581692336287,
-        "1m_plus_above": 1.233355249742829
       }
     },
     "CO": {
@@ -1088,11 +1075,6 @@
         "returns_1m_plus": 2.3411497629327784,
         "agi_1m_plus": 1.1114179681509364,
         "agi_above_1m": 0.5050375700383187
-      },
-      "band_scale": {
-        "500k_1m": 0.8568337017586012,
-        "1m_plus_returns": 0.4271405511227489,
-        "1m_plus_above": 1.9800507117205695
       }
     },
     "WA": {
@@ -1126,11 +1108,6 @@
         "returns_1m_plus": 2.2893723951791465,
         "agi_1m_plus": 1.284670615229368,
         "agi_above_1m": 0.6539271578579751
-      },
-      "band_scale": {
-        "500k_1m": 1.0524412512343302,
-        "1m_plus_returns": 0.4368009337868113,
-        "1m_plus_above": 1.5292223116648531
       }
     }
   }

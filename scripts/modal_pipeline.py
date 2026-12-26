@@ -532,8 +532,7 @@ def run_all(revision: str = DEFAULT_REVISION, only: str = "") -> dict:
             f"{slug}:{year}": partial.get("diagnostics")
             for (slug, year), partial in partials.items()
         },
-        # IRS SOI comparison per state; the per-measure coverage-scaled
-        # revenue is in metrics.csv (revenue_coverage_scaled).
+        # IRS SOI comparison for each income tax state.
         "top_tail": top_tail,
     }
     _write_json(manifest_path, manifest)

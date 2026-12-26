@@ -65,10 +65,9 @@ estimates and the North Dakota participation inputs. Impact everywhere is
 - **South Dakota**: the model has about twice the administrative expansion
   enrollment, so coverage and budget figures are scaled to DSS's 29,055
   (unscaled values keep a `_model` suffix).
-- **Top incomes**: headlines are the model's own numbers; the IRS
-  SOI-coverage-scaled revenue (`revenue_coverage_scaled`) is for the
-  methodology tab. District breakdowns are shown only for the two Colorado
-  measures (`show_districts`).
+- **Top incomes**: the methodology tab compares model filers and income
+  with IRS Statistics of Income. District breakdowns are shown only for
+  the two Colorado measures (`show_districts`).
 - **North Dakota**: the model values meals at 100% take-up for every child
   aged 5-17; the dashboard's figures are participation-adjusted (current
   participation for the low case, plus the rise seen in universal-meal

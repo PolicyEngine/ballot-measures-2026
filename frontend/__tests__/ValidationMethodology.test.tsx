@@ -65,10 +65,25 @@ describe('ValidationMethodology', () => {
     mockDataFiles(fixtureFiles());
     renderWithQuery(<ValidationMethodology measure={getMeasure('co-amendment-87')} year={2027} />);
     expect(await screen.findByRole('heading', { name: 'Top incomes compared with IRS data' })).toBeInTheDocument();
-    const table = screen.getByRole('table', { name: /Colorado filers: model \(2024 data\) and IRS/ });
+    const table = await screen.findByRole('table', { name: /Colorado filers: model \(2024 data\) and IRS/ });
+    expect(within(table).getAllByRole('row').slice(1)).toHaveLength(5);
     expect(table).toHaveTextContent('Income above $1 million');
     expect(table).toHaveTextContent('60%');
-    expect(screen.getByText(/Scaling the change in each income band/)).toHaveTextContent('+$2.24B');
+  });
+
+  it('ignores rescaled revenue in an older CSV', async () => {
+    const files = fixtureFiles();
+    files['metrics.csv'] = [
+      files['metrics.csv'].trimEnd(),
+      'co-amendment-87,2027,revenue_coverage_scaled,2244400000',
+    ].join('\n');
+    mockDataFiles(files);
+    renderWithQuery(<ValidationMethodology measure={getMeasure('co-amendment-87')} year={2027} />);
+    await screen.findByRole('table', { name: /Colorado filers: model \(2024 data\) and IRS/ });
+    const estimates = screen.getByRole('table', { name: 'PolicyEngine and official estimates' });
+    await within(estimates).findAllByText('$1.81B');
+    expect(document.body).not.toHaveTextContent('Scaling the change in each income band');
+    expect(document.body).not.toHaveTextContent('$2.24B');
   });
 
   it('shows South Dakota’s model and adjusted values', async () => {
