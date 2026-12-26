@@ -6,6 +6,23 @@ import { getMeasure } from '../lib/registry';
 import { fixtureFiles, mockDataFiles, renderWithQuery } from './testUtils';
 
 describe('AggregateImpact', () => {
+  it.each([
+    ['ca-prop-3', 2031],
+    ['wa-i-645', 2028],
+    ['co-amendment-87', 2027],
+  ] as const)('shows one top income row for %s', async (slug, year) => {
+    mockDataFiles(fixtureFiles());
+    renderWithQuery(<AggregateImpact measure={getMeasure(slug)} year={year} />);
+    const table = await screen.findByRole('table', { name: `Impact by income band, ${year}` });
+    const labels = within(table).getAllByRole('rowheader').map((header) => header.textContent);
+    if (slug === 'co-amendment-87') {
+      expect(labels).toHaveLength(9);
+      expect(labels[8]).toBe('$1M+');
+    } else {
+      expect(labels).toEqual(['Under $100k', '$100k - $250k', '$250k - $500k', '$500k - $1M', '$1M+']);
+    }
+  });
+
   it('shows income tax cards and switches sections', async () => {
     mockDataFiles(fixtureFiles());
     renderWithQuery(<AggregateImpact measure={getMeasure('co-amendment-87')} year={2027} />);

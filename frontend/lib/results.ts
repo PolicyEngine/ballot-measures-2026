@@ -48,6 +48,31 @@ export interface IncomeBracketRow {
   state_budget_impact: number;
 }
 
+// The survey has too few households at the top to split them into smaller bands.
+export function foldTopBands(rows: IncomeBracketRow[]): IncomeBracketRow[] {
+  const labels = ['$1M - $2M', '$2M - $5M', '$5M+'];
+  const top = rows.filter((row) => labels.includes(row.bracket));
+  if (new Set(top.map((row) => row.bracket)).size !== labels.length) return rows;
+
+  const sum = (key: Exclude<keyof IncomeBracketRow, 'bracket'>) =>
+    top.reduce((total, row) => total + row[key], 0);
+  const households = sum('households');
+  const total_change = sum('total_change');
+  const combined: IncomeBracketRow = {
+    bracket: '$1M+',
+    households,
+    winners: sum('winners'),
+    losers: sum('losers'),
+    total_change,
+    average_change: households ? total_change / households : 0,
+    state_budget_impact: sum('state_budget_impact'),
+  };
+
+  const other = rows.filter((row) => !labels.includes(row.bracket));
+  other.splice(rows.indexOf(top[0]), 0, combined);
+  return other;
+}
+
 export interface DistrictRow {
   /** "CO-01" */
   district: string;
