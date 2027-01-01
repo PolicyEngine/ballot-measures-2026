@@ -1,7 +1,7 @@
 'use client';
 
 import { getContent } from '@/content/measures';
-import { BASIS_LABELS, FIGURE_BASIS_ID, figureBasisRows } from '@/lib/figureBasis';
+import { BASIS_LABELS, FIGURE_BASIS_ID, TOP_INCOMES_ID, figureBasisRows } from '@/lib/figureBasis';
 import { formatCount, formatPercent, formatPercentagePoints, formatTimestamp } from '@/lib/format';
 import {
   REGISTRY,
@@ -401,7 +401,7 @@ export function TopTailComparison({
         : formatCount(v);
   const filerYear = state?.filer_year ?? state?.model_year;
   return (
-    <section aria-labelledby="top-tail-heading" className="space-y-3">
+    <section id={TOP_INCOMES_ID} aria-labelledby="top-tail-heading" className="space-y-3">
       <h2 id="top-tail-heading" className="text-2xl font-bold text-gray-900">
         Top incomes compared with IRS data
       </h2>

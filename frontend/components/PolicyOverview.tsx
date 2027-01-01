@@ -19,7 +19,7 @@ import {
   type Metrics,
 } from '@/lib/metrics';
 import { metric } from '@/lib/results';
-import { newlyFreeStudents } from './statewide/KindSummary';
+import { newlyFreeStudents, useHighEarnerNote } from './statewide/KindSummary';
 import { ExternalLink, StatCard } from './ui';
 
 /** "Sources: Blue Book, page 4; Blue Book, page 33" under a statement. */
@@ -181,6 +181,7 @@ function HeadlineStats({ measure }: { measure: Measure }) {
   const { data: metrics, isLoading } = useMetrics(measure.slug, measure.headline_year);
   const headline = headlineFor(measure, metrics);
   const third = thirdStat(measure, metrics);
+  const highEarnerNote = useHighEarnerNote(measure);
   const pending = (
     <span className="text-base font-medium text-gray-500">{isLoading ? 'Loading…' : 'Results not yet available'}</span>
   );
@@ -208,6 +209,7 @@ function HeadlineStats({ measure }: { measure: Measure }) {
           label={third.label}
           value={third.value ?? pending}
           detail={third.detail}
+          footnote={third.value === null ? null : highEarnerNote}
         />
       </div>
     </section>

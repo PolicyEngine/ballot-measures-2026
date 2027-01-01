@@ -38,6 +38,7 @@ export const BASIS_LABELS: Record<FigureBasis, string> = {
 
 /** Id of the Methods tab's "How these figures are produced" section. */
 export const FIGURE_BASIS_ID = 'figure-basis';
+export const TOP_INCOMES_ID = 'top-incomes';
 
 /** Basis of a measure's headline and statewide figures. */
 export function measureBasis(m: Pick<Measure, 'kind'>): FigureBasis {

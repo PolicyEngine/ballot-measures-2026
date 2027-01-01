@@ -25,8 +25,10 @@ import {
   stateCostCentral,
   type Metrics,
 } from '@/lib/metrics';
-import type { Measure } from '@/lib/registry';
+import { TOP_INCOMES_ID } from '@/lib/figureBasis';
+import { topTailFor, useManifest, type Measure } from '@/lib/measures';
 import { metric } from '@/lib/results';
+import { MethodsLink } from '../MethodsLink';
 import { StatCard } from '../ui';
 
 const DASH = '—';
@@ -80,7 +82,27 @@ function GainingLosingCard({ metrics }: { metrics: Metrics }) {
   );
 }
 
+export function useHighEarnerNote(measure: Measure) {
+  const { data: manifest } = useManifest();
+  if (measure.kind !== 'income_tax') return null;
+  const state = topTailFor(manifest?.top_tail, measure.state);
+  const ratio = state?.coverage?.returns_1m_plus;
+  const modelYear = state?.filer_year ?? state?.model_year;
+  if (!modelYear || !state?.soi_year || typeof ratio !== 'number' || !Number.isFinite(ratio) || ratio <= 1) {
+    return null;
+  }
+  return (
+    <>
+      The model contains {ratio.toFixed(2)} times as many {measure.state_name} returns with adjusted gross
+      income of $1 million or more as the IRS reports ({modelYear} model data, {state.soi_year} IRS data).
+      These counts are unadjusted and may overstate the number of high earners affected.{' '}
+      <MethodsLink targetId={TOP_INCOMES_ID}>See the comparison</MethodsLink>
+    </>
+  );
+}
+
 export function KindHeadlineCards({ measure, metrics }: { measure: Measure; metrics: Metrics }) {
+  const highEarnerNote = useHighEarnerNote(measure);
   const m = metrics;
   switch (measure.kind) {
     case 'income_tax': {
@@ -103,6 +125,7 @@ export function KindHeadlineCards({ measure, metrics }: { measure: Measure; metr
                 : `${formatCompactCount(more)} / ${formatCompactCount(less)}`
             }
             detail="Returns whose state income tax rises or falls (a joint return counts once)"
+            footnote={more !== null && less !== null ? highEarnerNote : null}
           />
         </div>
       );
